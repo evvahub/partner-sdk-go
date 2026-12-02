@@ -2,7 +2,7 @@
 
 **Reserved.** The official EVVA Partner SDK for Go will be published here at general availability.
 
-- Documentation: https://developers.evvahub.com
+- Documentation: https://evva-dev.docs.buildwithfern.com
 - Security reports: security@evvahub.com
 
 Until then, please do not install packages that claim to be this SDK from any registry.
