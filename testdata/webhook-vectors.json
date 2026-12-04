@@ -1,0 +1,737 @@
+{
+  "$comment": [
+    "ONE set of Standard Webhooks vectors for every official EVVA Partner SDK (TypeScript, Python, Go, PHP).",
+    "Every SDK test suite loads its copy of this file and must reproduce every signature and every verdict.",
+    "Scheme (Standard Webhooks v1): signed content = `${webhook-id}.${timestamp}.${raw body}` where",
+    "timestamp is the CANONICAL decimal of the parsed integer; signature = base64(HMAC-SHA256(base64-decoded secret, content));",
+    "header `webhook-signature` = space-separated `v1,<sig>` entries; any v1 entry matching any configured secret verifies.",
+    "Timestamp header: surrounding whitespace ignored, then 1-12 ASCII digits, else invalid_timestamp; tolerance 300 s both ways.",
+    "Secret: surrounding whitespace ignored, optional `whsec_` prefix, padded standard base64, at least 16 bytes, else invalid_secret.",
+    "Check order: headers present (missing_headers) -> timestamp (invalid_timestamp, timestamp_too_old/new) -> secrets -> signatures.",
+    "Payload: a verified body must be an envelope v1 whose eventId EQUALS webhook-id (the dedup key on every transport), else invalid_payload;",
+    "the synthetic `webhook.test` delivery of a test sent from the Partner Hub parses like any event (creatorId null, cursor not a feed position).",
+    "`responses`: the HTTP status every official webhook handler answers per outcome. EVVA retries 429, 5xx, timeouts and",
+    "connection failures, and treats any other non-2xx as PERMANENT (dead-lettered, replayable from the Partner Hub) — so a receiver-side",
+    "configuration fault (invalid_secret) or a handler failure answers 500 to be retried, and a duplicate answers 2xx.",
+    "The reference vector is the public Standard Webhooks/svix test vector. Every other secret is a FAKE fixture value, not a credential.",
+    "Regenerate deliberately: change the scheme in all SDKs first, then this file and every SDK copy of it."
+  ],
+  "scheme": "standard-webhooks-v1",
+  "toleranceSeconds": 300,
+  "reasons": [
+    "missing_headers",
+    "invalid_timestamp",
+    "timestamp_too_old",
+    "timestamp_too_new",
+    "invalid_secret",
+    "no_matching_signature",
+    "invalid_payload"
+  ],
+  "signing": [
+    {
+      "name": "Standard Webhooks reference vector",
+      "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+      "timestamp": 1614265330,
+      "body": "{\"test\": 2432232314}",
+      "signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    },
+    {
+      "name": "an EVVA event envelope v1",
+      "secret": "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA=",
+      "id": "evt_vector_0001",
+      "timestamp": 1800000000,
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "signature": "v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc="
+    },
+    {
+      "name": "the same content under the rotated secret",
+      "secret": "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA=",
+      "id": "evt_vector_0001",
+      "timestamp": 1800000000,
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "signature": "v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg="
+    },
+    {
+      "name": "a UTF-8 body",
+      "secret": "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA=",
+      "id": "evt_unicode",
+      "timestamp": 1800000000,
+      "body": "{\"text\":\"Grüße 👋 — ünïcode 日本語\",\"n\":1}",
+      "signature": "v1,iEKSmmPSffuCZ7XNDop4HBBFP2cymZyPNKvS9lFniss="
+    },
+    {
+      "name": "an empty body",
+      "secret": "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA=",
+      "id": "evt_empty",
+      "timestamp": 1800000000,
+      "body": "",
+      "signature": "v1,nYGjsWp7LwAOZbuWVRGeXSsrAL2NlBu475cXUoctp2I="
+    }
+  ],
+  "verification": [
+    {
+      "name": "reference vector at its own timestamp",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "exactly at the tolerance edge (now = timestamp + 300) is accepted",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265630,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "exactly at the future edge (now = timestamp - 300) is accepted",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265030,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "expired: one second beyond the tolerance",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265631,
+      "expect": "timestamp_too_old"
+    },
+    {
+      "name": "from the future beyond the tolerance",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265029,
+      "expect": "timestamp_too_new"
+    },
+    {
+      "name": "tampered body",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232315}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "tampered webhook-id (the id is signed)",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_other",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "tampered webhook-timestamp (the timestamp is signed)",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265331",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "wrong secret",
+      "secrets": [
+        "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "missing webhook-signature header",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330"
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "missing_headers"
+    },
+    {
+      "name": "missing webhook-id header",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "missing_headers"
+    },
+    {
+      "name": "empty webhook-id header",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "missing_headers"
+    },
+    {
+      "name": "non-numeric timestamp",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "yesterday",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_timestamp"
+    },
+    {
+      "name": "signed timestamp (+) is not plain digits",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "+1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_timestamp"
+    },
+    {
+      "name": "fractional timestamp",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330.5",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_timestamp"
+    },
+    {
+      "name": "timestamp with digit separators",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1_614_265_330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_timestamp"
+    },
+    {
+      "name": "milliseconds instead of seconds (13 digits)",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330000",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_timestamp"
+    },
+    {
+      "name": "surrounding whitespace in the timestamp header is ignored",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": " 1614265330 ",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "a leading zero: the signed content uses the canonical integer",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "01614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "an unknown signature version only",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1a,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "a garbage signature header",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "garbage"
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "a well-formed v1 entry of the wrong length",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,AAAA"
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "several signatures, one valid (any match verifies)",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,AAAA v1a,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE= v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "header names are case-insensitive",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "WEBHOOK-TIMESTAMP": "1614265330",
+        "webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "a secret without the whsec_ prefix",
+      "secrets": [
+        "MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "surrounding whitespace around the secret is ignored",
+      "secrets": [
+        " whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw\n"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "ok",
+      "id": "msg_p5jXN8AQM9LWM0D4loKWxJek"
+    },
+    {
+      "name": "rotation overlap as EVVA sends it (newest first), receiver holds only the new secret",
+      "secrets": [
+        "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg= v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_vector_0001"
+    },
+    {
+      "name": "rotation overlap as EVVA sends it (newest first), receiver holds only the old secret",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg= v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_vector_0001"
+    },
+    {
+      "name": "rotation overlap, signatures in the other order: order does not matter",
+      "secrets": [
+        "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc= v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_vector_0001"
+    },
+    {
+      "name": "rotation: receiver holds [old, new] through the overlap, sender already signs with the new secret only",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA=",
+        "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_vector_0001"
+    },
+    {
+      "name": "rotation: receiver holds [new, old] (order of the configured secrets does not matter)",
+      "secrets": [
+        "whsec_fakeWebhookVectorNewSigningKeyForSdkTestsAA=",
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_vector_0001"
+    },
+    {
+      "name": "rotation: receiver holds only the old secret after the overlap ended",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,uRkCPTDEnj9EHhiZiKeD7/vQVTOUx4IojlX88xDH3Bg="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "no_matching_signature"
+    },
+    {
+      "name": "a UTF-8 body is signed as its raw bytes",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_unicode",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,iEKSmmPSffuCZ7XNDop4HBBFP2cymZyPNKvS9lFniss="
+      },
+      "body": "{\"text\":\"Grüße 👋 — ünïcode 日本語\",\"n\":1}",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_unicode"
+    },
+    {
+      "name": "an empty body",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_empty",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,nYGjsWp7LwAOZbuWVRGeXSsrAL2NlBu475cXUoctp2I="
+      },
+      "body": "",
+      "now": 1800000000,
+      "expect": "ok",
+      "id": "evt_empty"
+    },
+    {
+      "name": "no secret configured",
+      "secrets": [],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    },
+    {
+      "name": "an empty secret",
+      "secrets": [
+        "whsec_"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    },
+    {
+      "name": "a secret that is not base64",
+      "secrets": [
+        "whsec_not base64!"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    },
+    {
+      "name": "a secret shorter than 16 bytes",
+      "secrets": [
+        "whsec_AAAA"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    },
+    {
+      "name": "a secret missing its base64 padding",
+      "secrets": [
+        "whsec_AAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    },
+    {
+      "name": "one invalid secret among valid ones",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "whsec_AAAA"
+      ],
+      "headers": {
+        "webhook-id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "webhook-timestamp": "1614265330",
+        "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "expect": "invalid_secret"
+    }
+  ],
+  "payload": [
+    {
+      "name": "a verified envelope v1 is parsed",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_vector_0001",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,cFCehIN2kXeNQUefKKwMCsdh+EHdlEAHOpKkX3ezPXc="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "eventId": "evt_vector_0001",
+      "type": "message.received"
+    },
+    {
+      "name": "webhook-id differs from the envelope eventId",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_other",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,27dqVse9Re8v4Si+7mirOLtJozzmoFZmQ5Fsvfjz064="
+      },
+      "body": "{\"eventId\":\"evt_vector_0001\",\"type\":\"message.received\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.120Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":\"creator_vector\",\"conversationId\":\"conversation_vector\",\"correlationId\":null,\"cursor\":\"cursor-0001\",\"data\":{\"messageId\":\"message_vector\",\"senderRole\":\"USER\"}}",
+      "now": 1800000000,
+      "expect": "invalid_payload"
+    },
+    {
+      "name": "the webhook.test delivery of a Partner Hub test is parsed",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_test_vector",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,O4ELomr9GFivtVji75+hrH1bcC3MMeDEagAhBXw2iqE="
+      },
+      "body": "{\"eventId\":\"evt_test_vector\",\"type\":\"webhook.test\",\"schemaVersion\":1,\"occurredAt\":\"2027-01-15T08:00:00.000Z\",\"publishedAt\":\"2027-01-15T08:00:00.000Z\",\"applicationId\":\"cm0000000000000000000app1\",\"agencyId\":\"agency_vector\",\"creatorId\":null,\"conversationId\":null,\"correlationId\":null,\"cursor\":\"webhook-test\",\"data\":{\"endpointId\":\"whe_vector\"}}",
+      "now": 1800000000,
+      "expect": "ok",
+      "eventId": "evt_test_vector",
+      "type": "webhook.test"
+    },
+    {
+      "name": "a verified body that is not JSON",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_np",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,Qt0nmf4J1iSBdmDIPl2cPUmGgCBlYSKSS8++c1hAi60="
+      },
+      "body": "not json",
+      "now": 1800000000,
+      "expect": "invalid_payload"
+    },
+    {
+      "name": "a verified JSON body that is not an envelope",
+      "secrets": [
+        "whsec_fakeWebhookVectorOldSigningKeyForSdkTestsAA="
+      ],
+      "headers": {
+        "webhook-id": "evt_ne",
+        "webhook-timestamp": "1800000000",
+        "webhook-signature": "v1,BQ7ZCI0cC2NESPBrCkWF+JhXHoCSPDkKLg/xJ/nx3dc="
+      },
+      "body": "{\"eventId\":\"x\"}",
+      "now": 1800000000,
+      "expect": "invalid_payload"
+    }
+  ],
+  "responses": {
+    "handled": 204,
+    "duplicate": 204,
+    "missing_headers": 401,
+    "invalid_timestamp": 401,
+    "timestamp_too_old": 401,
+    "timestamp_too_new": 401,
+    "no_matching_signature": 401,
+    "invalid_payload": 400,
+    "invalid_secret": 500,
+    "handler_failed": 500
+  }
+}

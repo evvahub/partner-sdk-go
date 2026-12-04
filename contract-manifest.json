@@ -1,0 +1,1715 @@
+{
+  "sdk": "go",
+  "version": "0.1.0",
+  "operations": [
+    {
+      "operationId": "abortUploadSession",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/uploads/{uploadSessionId}/abort",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "acceptMarketplaceMatch",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/matches/{matchRef}/accept",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "acceptMarketplaceNegotiation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}/accept",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "acknowledgeCreatorOrder",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/acknowledgement",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "addFanListMembers",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists/{listKey}/members",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "addMediaAlbumAsset",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}/assets/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "approveAiCopilotProposal",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/copilot/proposals/{proposalRef}/approve",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "archiveConversation",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/archive",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "archiveMarketplaceListing",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/archive",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "archiveMediaAlbum",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}/archive",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "archiveMediaAsset",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/archive",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "assignMediaAssetTag",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/tags/{tagId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "attachContentMedia",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/attachments/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "blockConversationCounterpart",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "blockFan",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "bulkSendMessages",
+      "method": "POST",
+      "path": "/partner/v1/bulk/messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "cancelAiAutomationRun",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/runs/{runRef}/cancel",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "cancelAiStudioImage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images/{generationRef}/cancel",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "cancelMassMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages/{mid}/cancel",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "clearConversationTriageMark",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/triage/{mark}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "clearFanNickname",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/nickname",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "commitEventCheckpoint",
+      "method": "POST",
+      "path": "/partner/v1/events/checkpoints",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "counterMarketplaceNegotiation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}/counter",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createAiAutomation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createAiFanReplySuggestion",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/fan-replies/suggestions",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createAiStudioImage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createAiWorkflow",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createContent",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/content",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createFanList",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createFanNote",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMarketingLink",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/links",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMarketplaceListing",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMassMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMediaAlbum",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMediaFetchGrant",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/fetch-grant",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMediaTag",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/tags",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createMessageTemplate",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/message-templates",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createSubscriptionPlanVersion",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/subscription-plan/versions",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "createUploadSession",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/uploads",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "declineMarketplaceInboxRequest",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/inbox/{requestRef}/decline",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "declineMarketplaceMatch",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/matches/{matchRef}/decline",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "declineMarketplaceNegotiation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}/decline",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteContent",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteFanList",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists/{listKey}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteFanNote",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes/{noteRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteIceBreaker",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/ice-breaker",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteMediaAlbum",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteMediaAsset",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteMediaTag",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/media/tags/{tagId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteMessageAutomation",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/message-automations/{trigger}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteMessageTemplate",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/message-templates/{templateRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deleteOwnContentComment",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/comments/{commentId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "deliverCreatorOrder",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/delivery",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "detachContentMedia",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/attachments/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "editFanNote",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes/{noteRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "editMessage",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/{messageId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "favouriteFanNote",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes/{noteRef}/favourite",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "fetchMediaAssetBytes",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/bytes",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "finalizeUploadSession",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/uploads/{uploadSessionId}/finalize",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAccountHealth",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/account-health",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAccountProfile",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/profile",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiAutomation",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiAutomationCapabilities",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/capabilities",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiAutomationProjection",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/projection",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiAutomationRun",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/runs/{runRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiCopilotTurn",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/copilot/turns/{turnRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiFanReplySuggestion",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/fan-replies/suggestions/{suggestionRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiIdentityMinimal",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/identity",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiStudioImage",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images/{generationRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiStudioImageFamily",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images/{generationRef}/family",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiWorkflow",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/{workflowRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiWorkflowRevision",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/{workflowRef}/revisions/{revision}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getAiWorkflowRun",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/runs/{runRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getApplicationCapabilities",
+      "method": "GET",
+      "path": "/partner/v1/app/capabilities",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getApplicationMe",
+      "method": "GET",
+      "path": "/partner/v1/app/me",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getBuyerContext",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/context",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getContent",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getConversationBlock",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getConversationLease",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/lease",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getConversationPresence",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/presence",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getConversationTriage",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/triage",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getCreatorOrder",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getCreatorOrderClaims",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/claims",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getCreatorOrderThread",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getEarningsGoal",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/earnings-goal",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getEconomicsTerms",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/economics-terms",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getEventCheckpoint",
+      "method": "GET",
+      "path": "/partner/v1/events/checkpoints",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getFanBlock",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getFanCounts",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans/counts",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getFanList",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists/{listKey}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getFanPresence",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans/presence",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getIceBreaker",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ice-breaker",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getInsights",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/insights",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketingLink",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/links/{ref}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceDeal",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/deals/{dealRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceDealOrder",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/deals/{dealRef}/order",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceInboxRequest",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/inbox/{requestRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceListing",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceListingOffer",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/offer",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceListingSamples",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/samples",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceMatch",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/matches/{matchRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceNegotiation",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceSellerDelivery",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/orders/{orderRef}/delivery",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceWorkspace",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/workspace",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMarketplaceWorkspaceCounts",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/workspace/counts",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMassMessage",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages/{mid}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMassMessageInsights",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/mass-message-insights",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMassMessageOpens",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages/{mid}/opens",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMediaAlbum",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMediaAsset",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMediaAssetMaturity",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/maturity",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMediaAssetStatuses",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/status",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMediaStorage",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/storage",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMessageAutomation",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/message-automations/{trigger}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMessageStatus",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/{messageId}/status",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getMessageWindow",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/window",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getSalesSummary",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/sales-summary",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getStorefront",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/storefront",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getSubscriberCount",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/subscriber-count",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getSubscriptionPlan",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/subscription-plan",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "getUnreadCount",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/unread",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "handoffConversation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/handoff",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "importProviderAsset",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/provider-assets/imports",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "issueToken",
+      "method": "POST",
+      "path": "/partner/v1/oauth/token",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAccounts",
+      "method": "GET",
+      "path": "/partner/v1/accounts",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiAutomationEvents",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/events",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiAutomationRuns",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/runs",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiAutomationRunsFor",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/runs",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiAutomations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiStudioPresets",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/presets",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiWorkflowRuns",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/runs",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listAiWorkflows",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listContent",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/content",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listContentAttachments",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/attachments",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listContentComments",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/comments",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listConversationLinks",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/links",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listConversationMedia",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/media",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listConversationPresence",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/presence",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listConversationSpend",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/spend",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listConversations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listCreatorOrderConversations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/order-conversations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listCreatorOrderCounterparts",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/order-conversations/counterparts",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listCreatorOrders",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/orders",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listCreatorRefundRequests",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/refund-requests",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listEvents",
+      "method": "GET",
+      "path": "/partner/v1/events",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listFanLists",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listFanNotes",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listFans",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listInsightsFeed",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/insights/feed",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketingLinks",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/links",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceDeals",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/deals",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceInboxRequests",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/inbox",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceListings",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceMatches",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/requests/matches",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceNegotiationOffers",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}/offers",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceNegotiationSummaries",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/negotiation-summaries",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMarketplaceNegotiations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMassMessages",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaAlbumAssets",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}/assets",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaAlbums",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaAssetTags",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/tags",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaAssetUsage",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/usage",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaAssets",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMediaTags",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/tags",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMessageAutomationHistory",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/message-automations/{trigger}/history",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMessageAutomations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/message-automations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMessageTemplates",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/message-templates",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMessages",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listMessagesAfter",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/after",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listPinnedConversations",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/pinned",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listSubscribers",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/subscribers",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "listTopFans",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/fans/top",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "manageConversationLease",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/lease",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "markConversationRead",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/read",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "markCreatorOrderConversationRead",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/order-conversations/{conversationId}/read",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "muteConversationFan",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/mute",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "muteFan",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/mute",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "openFanConversation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/conversation",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "openMarketplaceNegotiation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "pauseMarketplaceListing",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/pause",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "pinMessage",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/pin",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "publishAiAutomationRevision",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/revisions",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "publishAiWorkflowRevision",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/{workflowRef}/revisions",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "publishMarketplaceListing",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/publish",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "queueMassMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages/{mid}/queue",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "quoteCreatorPaidPrice",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/paid-messages/quote",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "quotePaidMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/paid-messages/quote",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "recordMarketplaceDeal",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/deals",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "rejectAiCopilotProposal",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/copilot/proposals/{proposalRef}/reject",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "remixAiWorkflow",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/remixes",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "removeContentComment",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/comments/{commentId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "removeFanListMembers",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists/{listKey}/members/remove",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "removeMediaAlbumAsset",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}/assets/{mediaAssetId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "renameFanList",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/fan-lists/{listKey}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "renameMediaTag",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/media/tags/{tagId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "reorderContentAttachments",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/attachments/order",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "replaceMarketplaceListingOffer",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/offer",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "replaceMarketplaceListingSamples",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/samples",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "replyToContentComment",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/comments",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "reportMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/{messageId}/report",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "rerollAiStudioImage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images/{generationRef}/rerolls",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "rerunAiWorkflowRun",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/runs/{runRef}/reruns",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "resetEarningsGoal",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/earnings-goal",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "respondToCreatorOrderClaim",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/claims/{claimRef}/response",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "restoreMediaAlbum",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}/restore",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "restoreMediaAsset",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/restore",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "retractMessage",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/{messageId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "revokeToken",
+      "method": "POST",
+      "path": "/partner/v1/oauth/revoke",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "rotateStorefrontLink",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/storefront/rotate-link",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "runAiAutomationNow",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/runs",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "scheduleContent",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/schedule",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "searchConversationMessages",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/search",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "searchProviderAssets",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/media/provider-assets/search",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "sendAiFanReply",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/fan-replies/sends",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "sendCreatorOrderMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/orders/{orderId}/messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "sendMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "sendPaidMessage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/paid-messages",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setAiAutomationState",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/automations/{automationRef}/state",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setConversationNickname",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/nickname",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setConversationTriageMark",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/triage/{mark}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setEarningsGoal",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/earnings-goal",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setFanNickname",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/nickname",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setMarketplaceListingCover",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/cover",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "setMediaAssetAskingPrice",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/asking-price",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "signUploadParts",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/media/uploads/{uploadSessionId}/parts",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "simulateSandboxMessage",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/message",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "simulateSandboxOrder",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/order",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "simulateSandboxPpvUnlock",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/ppv-unlock",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "simulateSandboxSubscription",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/subscription",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "simulateSandboxTip",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/tip",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "snoozeConversation",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/snooze",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "startAiWorkflowRun",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/workflows/runs",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "submitAiCopilotTurn",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/copilot/turns",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "submitAiVoice",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/copilot/voice",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "toggleMessageReaction",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/messages/{messageId}/reactions",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unarchiveConversation",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/archive",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unassignMediaAssetTag",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/media/assets/{mediaAssetId}/tags/{tagId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unblockConversationCounterpart",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unblockFan",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/block",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unfavouriteFanNote",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/notes/{noteRef}/favourite",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unmuteConversationFan",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/mute",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unmuteFan",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/mute",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unpinMessage",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/pin",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unscheduleContent",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}/schedule",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "unsnoozeConversation",
+      "method": "DELETE",
+      "path": "/partner/v1/accounts/{creatorId}/conversations/{conversationId}/snooze",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateAccountProfile",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/profile",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateContent",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/content/{contentId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMarketingLink",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/links/{ref}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMarketplaceListingPresentation",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/presentation",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMarketplaceListingTerms",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/listings/{listingRef}/terms",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMassMessage",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/mass-messages/{mid}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMediaAlbum",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/media/albums/{albumId}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateMessageTemplate",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/message-templates/{templateRef}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "updateStorefront",
+      "method": "PATCH",
+      "path": "/partner/v1/accounts/{creatorId}/storefront",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "upsertIceBreaker",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/ice-breaker",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "upsertMessageAutomation",
+      "method": "PUT",
+      "path": "/partner/v1/accounts/{creatorId}/message-automations/{trigger}",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "varyAiStudioImage",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/ai/studio/images/{generationRef}/variations",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "withdrawMarketplaceNegotiation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/marketplace/proposals/{proposalRef}/withdraw",
+      "status": "SERVED"
+    }
+  ],
+  "events": [
+    {
+      "name": "access.revoked"
+    },
+    {
+      "name": "approval.decided"
+    },
+    {
+      "name": "approval.requested"
+    },
+    {
+      "name": "automation.paused"
+    },
+    {
+      "name": "automation.resumed"
+    },
+    {
+      "name": "comment.created"
+    },
+    {
+      "name": "comment.deleted"
+    },
+    {
+      "name": "content.published"
+    },
+    {
+      "name": "content.removed"
+    },
+    {
+      "name": "content.retracted"
+    },
+    {
+      "name": "content.review_decided"
+    },
+    {
+      "name": "conversation.created"
+    },
+    {
+      "name": "grant.changed"
+    },
+    {
+      "name": "handoff.completed"
+    },
+    {
+      "name": "handoff.requested"
+    },
+    {
+      "name": "lease.acquired"
+    },
+    {
+      "name": "lease.lost"
+    },
+    {
+      "name": "marketplace.deal.accepted"
+    },
+    {
+      "name": "marketplace.match.changed"
+    },
+    {
+      "name": "marketplace.proposal.changed"
+    },
+    {
+      "name": "marketplace.request.changed"
+    },
+    {
+      "name": "mass_message.delivered"
+    },
+    {
+      "name": "mass_message.failed"
+    },
+    {
+      "name": "media.bytes_lost"
+    },
+    {
+      "name": "media.quarantined"
+    },
+    {
+      "name": "media.released"
+    },
+    {
+      "name": "message.delivered"
+    },
+    {
+      "name": "message.read"
+    },
+    {
+      "name": "message.received"
+    },
+    {
+      "name": "message.sent"
+    },
+    {
+      "name": "order.accepted"
+    },
+    {
+      "name": "order.claim_answered"
+    },
+    {
+      "name": "order.claim_opened"
+    },
+    {
+      "name": "order.claim_resolved"
+    },
+    {
+      "name": "order.delivered"
+    },
+    {
+      "name": "order.paid"
+    },
+    {
+      "name": "order.refund_request_declined"
+    },
+    {
+      "name": "order.refund_requested"
+    },
+    {
+      "name": "order.refunded"
+    },
+    {
+      "name": "ppv.purchased"
+    },
+    {
+      "name": "ppv.refunded"
+    },
+    {
+      "name": "subscriber.ended"
+    },
+    {
+      "name": "subscriber.renewed"
+    },
+    {
+      "name": "subscriber.started"
+    },
+    {
+      "name": "tip.received"
+    },
+    {
+      "name": "webhook.endpoint_unreachable"
+    }
+  ],
+  "realtime": {
+    "channels": [
+      "partner:application:{applicationId}"
+    ],
+    "frameTypes": [
+      "ack",
+      "error",
+      "event",
+      "hello",
+      "ping",
+      "pong",
+      "subscribe",
+      "subscribed",
+      "unsubscribe",
+      "unsubscribed",
+      "welcome"
+    ]
+  },
+  "webhooks": {
+    "scheme": "standard-webhooks-v1"
+  }
+}
