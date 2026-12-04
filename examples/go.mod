@@ -5,7 +5,7 @@ module go.evvahub.com/partner/examples
 go 1.26.0
 
 require (
-	go.evvahub.com/partner v0.1.0
+	go.evvahub.com/partner v0.1.1
 	github.com/gin-gonic/gin v1.12.0
 )
 

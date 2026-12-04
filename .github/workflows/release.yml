@@ -1,0 +1,107 @@
+# Release of the Go module go.evvahub.com/partner (and its separate module go.evvahub.com/partner/evvawt), on a version
+# tag (vX.Y.Z; the evvawt module's own tag evvawt/vX.Y.Z is pushed with it and does not start this workflow).
+#
+# build   — the tag is the module version; then .github/release/stages/go.sh in the official Go image: gofmt, vet and
+#           race tests of every module, build + `go mod verify`, the CycloneDX SBOMs, `govulncheck` (any reachable
+#           vulnerability fails); and the source archive of the tag. Read-only, no OIDC token.
+# publish — in the `release` environment (deployments only from v*.*.* tags): a GitHub build-provenance attestation
+#           (Sigstore) of the archive and the SBOMs, the GitHub release with them, and a request for the new version
+#           through the Go module mirror (which records it in the checksum database) and pkg.go.dev. There is no
+#           registry upload: the go command reads the tag through go.evvahub.com.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag is the module version
+        run: test "v$(sed -n 's/^const Version = "\(.*\)"$/\1/p' version.go)" = "$GITHUB_REF_NAME"
+
+      - name: Test, build, SBOM, audit (golang:1.27-bookworm)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/dist"
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e VERSION="${GITHUB_REF_NAME#v}" \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/out:/out" -v "$PWD/.github/release:/tools:ro" \
+            golang:1.27-bookworm sh /tools/stages/go.sh
+          cat "$RUNNER_TEMP/out/reports/stages.tsv"
+          test "$(cut -f1 "$RUNNER_TEMP/out/reports/stages.tsv" | tr '\n' ' ')" = "selftest build sbom audit "
+          if awk -F'\t' '$2 != "0"' "$RUNNER_TEMP/out/reports/stages.tsv" | grep -q .; then echo "::error::a release stage failed"; exit 1; fi
+          v="${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="evva-partner-sdk-go-$v/" -o "$RUNNER_TEMP/out/dist/evva-partner-sdk-go-$v.tar.gz" HEAD
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            ${{ runner.temp }}/out/dist
+            ${{ runner.temp }}/out/sbom
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # OIDC: the Sigstore attestation
+      attestations: write # the build-provenance attestation
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/dist/*.tar.gz
+            release/sbom/*.cdx.json
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber release/dist/* release/sbom/*
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
+              --notes "See CHANGELOG.md. How to verify the module, the archive and the build attestations: SECURITY.md." \
+              release/dist/* release/sbom/*
+          fi
+
+      # The Go module mirror fetches a version the first time it is asked for it, through the go-import page of
+      # go.evvahub.com, and the checksum database records it: after that the content of the version can never change.
+      - name: Go module mirror and pkg.go.dev
+        run: |
+          for m in go.evvahub.com/partner go.evvahub.com/partner/evvawt; do
+            ok=0
+            for _ in $(seq 1 20); do
+              if curl -fsS "https://proxy.golang.org/$m/@v/$GITHUB_REF_NAME.info"; then ok=1; break; fi
+              sleep 15
+            done
+            echo
+            [ "$ok" = 1 ] || { echo "::error::$m@$GITHUB_REF_NAME is not on proxy.golang.org after 5 minutes"; exit 1; }
+            curl -fsS "https://proxy.golang.org/$m/@latest" || true
+            echo
+            curl -fsS -o /dev/null -X POST "https://pkg.go.dev/fetch/$m@$GITHUB_REF_NAME" ||
+              echo "::notice::pkg.go.dev did not take the fetch request for $m; it reads new versions from the mirror's index on its own"
+          done

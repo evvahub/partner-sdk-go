@@ -11,7 +11,7 @@ and pay-per-view messages, coordinate with people, and receive events through re
 import evvapartner "go.evvahub.com/partner"
 ```
 
-> **Status: 0.1.0.** Every operation the Partner API opens to applications — 258 of them — is a typed method, and all
+> **Status: 0.1.1.** Every operation the Partner API opens to applications — 258 of them — is a typed method, and all
 > 46 event types are known with typed data. While the version is 0.y.z, a breaking change raises the minor version.
 
 **Backend only.** The SDK holds your application's client secret or private key. Never ship it, or a token it obtained,

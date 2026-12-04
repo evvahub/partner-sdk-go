@@ -8,6 +8,18 @@ MINOR version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+Signed builds. No API or behaviour change.
+
+### Added
+
+- Releases are built, tested and published by the release workflow of this repository on GitHub Actions, from the
+  version tag, without a long-lived registry token: the GitHub release holds the source archive and the CycloneDX SBOMs
+  of both modules, each with a GitHub build-provenance attestation; the Go checksum database records every version as
+  before. SECURITY.md shows how to verify them.
+- `go.evvahub.com/partner/evvawt` 0.1.1 requires `go.evvahub.com/partner` 0.1.1.
+
 ## [0.1.0] - 2026-12-04
 
 The first public version of the SDK. It targets Partner API version 1.4.0 (`API-Version: v1`).
@@ -91,5 +103,6 @@ published, so breaking changes carry no deprecation period.
 - The generator finds the realtime application channel by its address, its channel id or its
   `x-fern-sdk-group-name`, whichever the AsyncAPI document uses.
 
-[Unreleased]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/evvahub/partner-sdk-go/releases/tag/v0.1.0
