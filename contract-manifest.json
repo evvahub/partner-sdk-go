@@ -1,6 +1,6 @@
 {
   "sdk": "go",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "operations": [
     {
       "operationId": "abortUploadSession",
@@ -459,6 +459,12 @@
       "status": "SERVED"
     },
     {
+      "operationId": "getBuyerInterest",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/buyers/{buyerRef}/interest",
+      "status": "SERVED"
+    },
+    {
       "operationId": "getContent",
       "method": "GET",
       "path": "/partner/v1/accounts/{creatorId}/content/{contentId}",
@@ -795,6 +801,12 @@
       "status": "SERVED"
     },
     {
+      "operationId": "listBuyerInterest",
+      "method": "GET",
+      "path": "/partner/v1/accounts/{creatorId}/buyer-interest",
+      "status": "SERVED"
+    },
+    {
       "operationId": "listContent",
       "method": "GET",
       "path": "/partner/v1/accounts/{creatorId}/content",
@@ -1062,6 +1074,12 @@
       "operationId": "muteFan",
       "method": "PUT",
       "path": "/partner/v1/accounts/{creatorId}/fans/{fanRef}/mute",
+      "status": "SERVED"
+    },
+    {
+      "operationId": "openBuyerConversation",
+      "method": "POST",
+      "path": "/partner/v1/accounts/{creatorId}/buyers/{buyerRef}/conversation",
       "status": "SERVED"
     },
     {
@@ -1353,6 +1371,12 @@
       "status": "SERVED"
     },
     {
+      "operationId": "simulateSandboxInterest",
+      "method": "POST",
+      "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/interest",
+      "status": "SERVED"
+    },
+    {
       "operationId": "simulateSandboxMessage",
       "method": "POST",
       "path": "/partner/v1/sandbox/creators/{creatorId}/simulate/message",
@@ -1566,6 +1590,9 @@
     },
     {
       "name": "automation.resumed"
+    },
+    {
+      "name": "buyer.interest"
     },
     {
       "name": "comment.created"

@@ -82,7 +82,11 @@ const (
 	CodeApprovalMismatch       = "APPROVAL_MISMATCH"        // 403: the request is not the one that was approved
 	CodeIdempotencyKeyRequired = "IDEMPOTENCY_KEY_REQUIRED" // 400: an approval-gated, AI or bulk write without a key
 	CodeQueuedPriceLocked      = "QUEUED_PRICE_LOCKED"      // 409: a queued paid broadcast's price can no longer change
-	codeOAuthInvalidToken      = "invalid_token"
+	// Buyer interest and first contact (read:buyer_interest).
+	CodeBuyerNotContactable     = "BUYER_NOT_CONTACTABLE"      // 409: a first conversation is refused; details.reason says why
+	CodeColdContactLimitReached = "COLD_CONTACT_LIMIT_REACHED" // 429: a daily first-contact limit; nothing was opened
+	CodeContentNotFound         = "CONTENT_NOT_FOUND"          // 404: contentId is not one of the creator's posts
+	codeOAuthInvalidToken       = "invalid_token"
 )
 
 // OAuth 2.0 errors of the token endpoint and of token revocation (RFC 6749 section 5.2): AuthError.Code. The 400s and
@@ -118,6 +122,11 @@ const (
 
 // OperatorAuthorshipScope is the scope an operator-authored declaration needs (never in a default consent).
 const OperatorAuthorshipScope = "write:messages:operator"
+
+// BuyerInterestScope is the scope of buyer interest: the buyer.interest event, the buyer-interest reads and — with
+// write:messages — opening a first conversation with an interested buyer (BuyerInterestService). Never part of a
+// creator's default consent.
+const BuyerInterestScope = "read:buyer_interest"
 
 // MaxOperatorRefLength bounds OperatorRef: an opaque id of 1..64 printable ASCII characters, no surrounding spaces.
 const MaxOperatorRefLength = 64
@@ -157,6 +166,9 @@ const (
 	EventHandoffCompleted           = "handoff.completed"
 	EventAutomationResumed          = "automation.resumed"
 	EventWebhookEndpointUnreachable = "webhook.endpoint_unreachable"
+	// EventBuyerInterest: a buyer showed interest in the creator (BuyerInterestEventData). It reaches only a token that
+	// holds read:buyer_interest; its OccurredAt and PublishedAt are rounded down to the start of the UTC hour.
+	EventBuyerInterest = "buyer.interest"
 )
 
 const (
@@ -439,7 +451,7 @@ var eventTypes = []string{
 	EventContentReviewDecided, EventCommentCreated, EventCommentDeleted, EventMediaQuarantined, EventMediaReleased,
 	EventMediaBytesLost, EventMassMessageDelivered, EventMassMessageFailed, EventAutomationPaused, EventLeaseLost,
 	EventLeaseAcquired, EventHandoffRequested, EventHandoffCompleted, EventAutomationResumed, EventGrantChanged,
-	EventAccessRevoked, EventApprovalRequested, EventApprovalDecided, EventWebhookEndpointUnreachable,
+	EventAccessRevoked, EventApprovalRequested, EventApprovalDecided, EventWebhookEndpointUnreachable, EventBuyerInterest,
 }
 
 // frameTypes is every realtime frame type.
@@ -448,13 +460,14 @@ var frameTypes = []string{
 	frameError, framePing, framePong, frameAck,
 }
 
-// Informational: the server decides. Off by default: every money:*, delete:* and write:orders:fulfilment.
+// Informational: the server decides. Off by default: every money:*, delete:* and write:orders:fulfilment, and
+// read:buyer_interest.
 var ApplicationScopes = []string{
 	"read:profile", "write:profile",
 	"read:messages", "write:messages", "write:messages:automated", "write:messages:operator", "write:messages:view_once",
 	"write:blocks", "write:reports",
 	"read:subscribers", "write:subscribers", "read:subscribers:spend", "read:presence", "read:notes", "write:notes",
-	"read:buyer_context", "read:receipts",
+	"read:buyer_context", "read:receipts", "read:buyer_interest",
 	"read:content", "write:content", "delete:content", "delete:comments", "delete:storefront_link",
 	"read:media", "write:media", "delete:media", "money:media",
 	"read:analytics", "read:revenue", "write:goals",

@@ -118,8 +118,8 @@ type WebhooksMovedError struct{ *APIError }
 // Unwrap returns the underlying *APIError.
 func (e *WebhooksMovedError) Unwrap() error { return e.APIError }
 
-// RateLimitedError: 429 — RATE_LIMIT_EXCEEDED (the API's request window) or TOO_MANY_MESSAGES. RetryAfter says when to
-// try again; the SDK already waited and retried within its RetryPolicy.
+// RateLimitedError: 429 — RATE_LIMIT_EXCEEDED (the API's request window), TOO_MANY_MESSAGES or COLD_CONTACT_LIMIT_REACHED
+// (IsColdContactLimit). RetryAfter says when to try again; the SDK already waited and retried within its RetryPolicy.
 type RateLimitedError struct{ *APIError }
 
 // Unwrap returns the underlying *APIError.
@@ -156,6 +156,35 @@ func (e *RateLimitedError) RetryAfterSec() int {
 		return -1
 	}
 	return *d.RetryAfterSec
+}
+
+// ContactRefusal reports why BuyerInterestService.OpenConversation refused a first conversation with a buyer: for a
+// 409 BUYER_NOT_CONTACTABLE (a *ConflictError; nothing was opened) it returns details.reason —
+// BuyerContactRefusalNoRecentInterest, BuyerContactRefusalActivitySharingOff, BuyerContactRefusalBlocked,
+// BuyerContactRefusalMuted or BuyerContactRefusalPromotionalOptOut; treat a word you do not know as a refusal — and true.
+// For any other error it returns "", false. BuyerInterestSummary.Contact gives the same answer beforehand. The SDK never
+// retries the refusal: only BuyerContactRefusalNoRecentInterest can change by itself, with new interest.
+func ContactRefusal(err error) (BuyerContactRefusal, bool) {
+	var conflict *ConflictError
+	if !errors.As(err, &conflict) || conflict.Code != CodeBuyerNotContactable {
+		return "", false
+	}
+	var d struct {
+		Reason BuyerContactRefusal `json:"reason"`
+	}
+	if len(conflict.Details) > 0 {
+		_ = json.Unmarshal(conflict.Details, &d)
+	}
+	return d.Reason, true
+}
+
+// IsColdContactLimit reports whether err is a 429 COLD_CONTACT_LIMIT_REACHED (a *RateLimitedError): a first contact by
+// BuyerInterestService.OpenConversation reached a daily limit — per creator, across every agency and application, or per
+// agency, across its applications; both refill gradually over a day. Nothing was opened; RetryAfter (and
+// RetryAfterSec) says when to try again. The SDK never retries it (the operation takes no Idempotency-Key).
+func IsColdContactLimit(err error) bool {
+	var limited *RateLimitedError
+	return errors.As(err, &limited) && limited.Code == CodeColdContactLimitReached
 }
 
 // ServerError: 5xx.

@@ -798,6 +798,98 @@ func (s *SubscribersService) FanList(ctx context.Context, creatorID, listKey str
 	return s.c.API.GetFanList(ctx, creatorID, listKey, params)
 }
 
+// ── BUYER INTEREST AND FIRST CONTACT ──────────────────────────────────────────────────────────────────────────────
+
+// BuyerInterestService reads which buyers showed interest in a creator — profile views, follows and unfollows, likes,
+// saves, comments — and opens a first conversation with one of them (read:buyer_interest, never part of a creator's
+// default consent; opening also needs write:messages). Each buyer is this application's pairwise buyerRef, the same
+// value the buyer.interest event carries (BuyerInterestEventData). A buyer who turned off sharing their activity with
+// creators is never listed.
+type BuyerInterestService struct{ c *Client }
+
+// BuyerInterestListOptions filters a buyer-interest listing (listBuyerInterest). ListOptions.Limit is the page size
+// (`limit`, 1–100; the server's default is 50), ListOptions.Cursor a cursor from an earlier walk — it continues the
+// window and signal it was issued for.
+type BuyerInterestListOptions struct {
+	ListOptions
+	// Since starts the window: an RFC 3339 instant or a YYYY-MM-DD date (from the start of that UTC day), at most 30 days
+	// back and not in the future. "" starts it 7 days back.
+	Since string
+	// Signal lists only the buyers with this signal in the window, and each summary then counts that signal alone.
+	Signal BuyerInterestSignal
+}
+
+// List walks the buyers who showed interest in the creator within the window, one summary per buyer, newest interest
+// first, following nextCursor until it is null. A page can be short, even empty, while more follow: the pager keeps
+// reading. Pager.Cursor resumes a walk later. For a summary's Contact: see OpenConversation.
+func (s *BuyerInterestService) List(creatorID string, opts *BuyerInterestListOptions) *Pager[BuyerInterestSummary] {
+	params := &model.ListBuyerInterestParams{}
+	if opts != nil {
+		params.Since, params.Signal, params.Cursor = opts.Since, opts.Signal, opts.Cursor
+		if opts.Limit > 0 {
+			params.Limit = int64(opts.Limit)
+		}
+	}
+	return s.c.API.ListBuyerInterestPager(creatorID, params)
+}
+
+// Get returns one buyer's interest in the creator (getBuyerInterest): the summary and one entry per UTC day and signal
+// in the window, newest day first. params.Since starts the window like BuyerInterestListOptions.Since (nil: 7 days
+// back). *NotFoundError when buyerRef does not resolve for this application and creator.
+func (s *BuyerInterestService) Get(ctx context.Context, creatorID, buyerRef string, params *model.GetBuyerInterestParams) (*BuyerInterestDetail, error) {
+	return s.c.API.GetBuyerInterest(ctx, creatorID, buyerRef, params)
+}
+
+// OpenConversation opens the creator's first conversation with a buyer who recently showed interest
+// (openBuyerConversation; read:buyer_interest and write:messages). It sends nothing: send the first message with
+// Messages.Send, which applies every rule of an ordinary send. When the creator already has a conversation with the
+// buyer, that one comes back with Opened and ColdContact false, and no daily limit is used.
+//
+// Refusals (nothing was opened):
+//
+//   - 409 BUYER_NOT_CONTACTABLE, a *ConflictError: ContactRefusal(err) says why. BuyerInterestSummary.Contact gives the
+//     same answer beforehand;
+//   - 429 COLD_CONTACT_LIMIT_REACHED, a *RateLimitedError (IsColdContactLimit(err)): a daily first-contact limit is
+//     reached; RetryAfter says when to try again;
+//   - *NotFoundError: buyerRef does not resolve for this application and creator.
+//
+// The operation takes no Idempotency-Key, so the SDK sends it once and never retries it; calling again is safe and
+// returns the same conversation.
+func (s *BuyerInterestService) OpenConversation(ctx context.Context, creatorID, buyerRef string, opts ...RequestOption) (*BuyerConversationOpened, error) {
+	return s.c.API.OpenBuyerConversation(ctx, creatorID, buyerRef, opts...)
+}
+
+// SimulateInterestInput is a simulated interest of a synthetic fan in a sandbox creator.
+type SimulateInterestInput struct {
+	// Signal is the interest to simulate (required). BuyerInterestSignalCreatorSaved, which no real act produces yet, can
+	// be simulated to test your handling of it.
+	Signal BuyerInterestSignal
+	// ContentID names one of the creator's posts: required for content_liked and content_saved, optional for commented
+	// and comment_liked (without it, the comment is on the creator's profile). An unknown post is 404 CONTENT_NOT_FOUND.
+	ContentID string
+	// ConversationID names an existing synthetic fan by their conversation; "" lets a new synthetic fan act.
+	ConversationID string
+}
+
+// Simulate makes a synthetic fan show interest in a synthetic creator in the SANDBOX (simulateSandboxInterest; a sandbox
+// application only): the same buyer.interest event the real act records, with data.sandbox true (commented also records
+// comment.created), counted in the buyer-interest summary. Nothing is actually followed, liked, saved or written. The
+// call carries an Idempotency-Key (generated unless WithIdempotencyKey), so a retry records nothing twice.
+func (s *BuyerInterestService) Simulate(ctx context.Context, creatorID string, in SimulateInterestInput, opts ...RequestOption) (*model.SandboxSimulation, error) {
+	if in.Signal == "" {
+		return nil, errors.New("evvapartner: SimulateInterestInput.Signal is required")
+	}
+	signal := in.Signal
+	body := model.SandboxSimulateRequest{Signal: &signal}
+	if in.ContentID != "" {
+		body.ContentID = model.Value(in.ContentID)
+	}
+	if in.ConversationID != "" {
+		body.ConversationID = &in.ConversationID
+	}
+	return s.c.API.SimulateSandboxInterest(ctx, creatorID, body, opts...)
+}
+
 // ── BULK ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // Each item is authorised, rate-limited, idempotent and audited like a single send; item i is sent server-side under

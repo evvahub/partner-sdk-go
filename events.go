@@ -76,6 +76,7 @@ func (e *Event) validate() error {
 	return nil
 }
 
+// BuyerRef is data.buyerRef — this application's pairwise buyer pseudonym — or "" when the event names no buyer.
 func (e *Event) BuyerRef() string {
 	var d struct {
 		BuyerRef *string `json:"buyerRef"`
@@ -144,7 +145,7 @@ type PPVEventData struct {
 }
 
 // SubscriberEventData is the data of subscriber.started, subscriber.renewed and subscriber.ended (State and Reason
-// are closed words on an end).
+// are closed words on an end). BuyerRef names the subscriber even when they have no conversation with the creator.
 type SubscriberEventData struct {
 	ConversationID string     `json:"conversationId"`
 	StartedAt      *time.Time `json:"startedAt,omitempty"`
@@ -223,7 +224,8 @@ type ContentEventData struct {
 }
 
 // CommentEventData is the data of comment.created and comment.deleted on the creator's post (TargetKind CONTENT) or
-// profile (CREATOR). AuthorRole is a side (CREATOR | FAN), never an account; nil on a deletion.
+// profile (CREATOR). AuthorRole is a side (CREATOR | FAN), never an account; nil on a deletion. BuyerRef names the fan
+// who wrote the comment even when they have no conversation with the creator (nil for the creator's own comment).
 type CommentEventData struct {
 	CommentID  string     `json:"commentId"`
 	TargetKind string     `json:"targetKind"`
@@ -335,6 +337,27 @@ type WebhookEndpointUnreachableData struct {
 	DisablesAfterHours *int64 `json:"disablesAfterHours"`
 }
 
+// BuyerInterestEventData is the data of buyer.interest (read:buyer_interest): a buyer showed interest in the creator.
+//
+//   - Signal says what the buyer did (BuyerInterestSignalProfileViewed, …). Ignore a value you do not know: new
+//     signals can be added within v1. BuyerInterestSignalCreatorSaved is reserved (nothing produces it yet).
+//   - ContentID is the creator's post the interest is about — a like or save of a post, a comment on a post or a like
+//     on a comment under it — and nil otherwise.
+//   - BuyerRef is this application's pairwise buyer pseudonym, the same value BuyerInterestService lists, so the buyer
+//     can be read (BuyerInterestService.Get) and contacted first (BuyerInterestService.OpenConversation).
+//   - Sandbox is true only on an event about a synthetic sandbox creator.
+//
+// The envelope's ConversationID is "" and its OccurredAt and PublishedAt are rounded down to the start of the UTC hour.
+// A profile view is reported at most once per buyer, creator and UTC day; taking a like or save back reports nothing;
+// at most 20 buyer.interest events per buyer, creator and UTC day reach the application (the buyer-interest summary
+// still counts every occurrence).
+type BuyerInterestEventData struct {
+	Signal    BuyerInterestSignal `json:"signal"`
+	ContentID *string             `json:"contentId"`
+	BuyerRef  *string             `json:"buyerRef"`
+	Sandbox   bool                `json:"sandbox,omitempty"`
+}
+
 // eventDataTypes maps every event type to its typed data (a new value per call).
 var eventDataTypes = map[string]func() any{
 	EventConversationCreated:  func() any { return new(ConversationEventData) },
@@ -362,6 +385,7 @@ var eventDataTypes = map[string]func() any{
 	EventApprovalDecided:      func() any { return new(ApprovalEventData) },
 
 	EventWebhookEndpointUnreachable: func() any { return new(WebhookEndpointUnreachableData) },
+	EventBuyerInterest:              func() any { return new(BuyerInterestEventData) },
 }
 
 func init() {
@@ -386,7 +410,7 @@ func init() {
 }
 
 // TypedData decodes Data into the typed struct of the event's type — *MessageEventData for message.received, …,
-// *ApprovalEventData for approval.decided — for a type switch:
+// *ApprovalEventData for approval.decided, *BuyerInterestEventData for buyer.interest — for a type switch:
 //
 //	switch d := data.(type) {
 //	case *evvapartner.MessageEventData: …

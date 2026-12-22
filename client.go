@@ -47,6 +47,9 @@ type Client struct {
 	Automations *AutomationsService
 	// Subscribers reads a creator's subscribers and fan lists (read:subscribers).
 	Subscribers *SubscribersService
+	// BuyerInterest reads which buyers showed interest in a creator and opens a first conversation with one of them
+	// (read:buyer_interest).
+	BuyerInterest *BuyerInterestService
 	// Content manages a creator's posts; Profile the creator's public profile.
 	Content *ContentService
 	Profile *ProfileService
@@ -99,6 +102,7 @@ func NewClient(cfg Config) (*Client, error) {
 	c.MassMessages = &MassMessagesService{c}
 	c.Automations = &AutomationsService{c}
 	c.Subscribers = &SubscribersService{c}
+	c.BuyerInterest = &BuyerInterestService{c}
 	c.Content = &ContentService{c}
 	c.Profile = &ProfileService{c}
 	c.Bulk = &BulkService{c}

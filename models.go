@@ -183,3 +183,47 @@ type ConversationCoordination = model.ConversationCoordination
 
 // HandoffResult is the answer of Handoff: Status HANDED_TO_HUMAN for an application's handoff.
 type HandoffResult = model.HandoffResult
+
+// Buyer interest (read:buyer_interest): which buyers showed interest in a creator, and first contact with them
+// (BuyerInterestService). Every instant is rounded down to the start of its UTC hour.
+type (
+	// BuyerInterestSignal is what a buyer did: data.signal of buyer.interest, the keys of BuyerInterestSummary.Signals and
+	// the filter of BuyerInterestService.List. Ignore a value you do not know: new signals can be added within v1.
+	BuyerInterestSignal = model.BuyerInterestSignal
+	// BuyerContactRefusal is why a buyer may not be contacted first: BuyerInterestSummary.Contact.Reason, and
+	// ContactRefusal(err) when OpenConversation is refused.
+	BuyerContactRefusal = model.BuyerContactRefusal
+	// BuyerInterestSummary is one buyer's interest in the creator over the window: the buyer's pairwise BuyerRef (FanRef
+	// is always nil for an application), the first and last interest, a count and last instant per signal, whether the
+	// buyer follows or subscribes, the creator's conversation with them (nil when there is none yet), and Contact —
+	// whether OpenConversation would be accepted now, and if not, why.
+	BuyerInterestSummary = model.BuyerInterestSummary
+	// BuyerInterestDetail is one buyer's interest: the summary and one entry per UTC day and signal, newest day first.
+	BuyerInterestDetail = model.BuyerInterestDetail
+	// BuyerInterestDay is one UTC day of one signal: its count and last instant.
+	BuyerInterestDay = model.BuyerInterestDay
+	// BuyerConversationOpened is the answer of OpenConversation: the conversation, Opened (this call opened it) and
+	// ColdContact (it counted against the daily first-contact limits) — both false for an existing conversation.
+	BuyerConversationOpened = model.BuyerConversationOpened
+)
+
+// The buyer-interest signals.
+const (
+	BuyerInterestSignalProfileViewed = model.BuyerInterestSignalProfileViewed // opened the profile; once per buyer, creator and UTC day
+	BuyerInterestSignalFollowed      = model.BuyerInterestSignalFollowed
+	BuyerInterestSignalUnfollowed    = model.BuyerInterestSignalUnfollowed
+	BuyerInterestSignalContentLiked  = model.BuyerInterestSignalContentLiked // liked one of the creator's posts
+	BuyerInterestSignalCommentLiked  = model.BuyerInterestSignalCommentLiked // liked a comment under a post or on the profile
+	BuyerInterestSignalContentSaved  = model.BuyerInterestSignalContentSaved
+	BuyerInterestSignalCreatorSaved  = model.BuyerInterestSignalCreatorSaved // reserved: nothing produces it yet
+	BuyerInterestSignalCommented     = model.BuyerInterestSignalCommented    // commented on a post or on the profile
+)
+
+// Why a buyer may not be contacted first. The buyer's own choices are checked first, then the window.
+const (
+	BuyerContactRefusalNoRecentInterest   = model.BuyerContactRefusalNoRecentInterest   // no interest within the first-contact window (14 days by default)
+	BuyerContactRefusalActivitySharingOff = model.BuyerContactRefusalActivitySharingOff // the buyer turned off sharing their activity with creators
+	BuyerContactRefusalBlocked            = model.BuyerContactRefusalBlocked            // a block, in either direction
+	BuyerContactRefusalMuted              = model.BuyerContactRefusalMuted              // the buyer muted the creator
+	BuyerContactRefusalPromotionalOptOut  = model.BuyerContactRefusalPromotionalOptOut  // the buyer opted out of the creator's promotional messages
+)

@@ -8,6 +8,54 @@ MINOR version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+Buyer interest and first contact. It targets Partner API version 1.5.0 and events version 1.6.0 (`API-Version: v1`).
+Additive: no existing symbol changed.
+
+### Added
+
+- `client.BuyerInterest` (`BuyerInterestService`, scope `read:buyer_interest`, exported as `BuyerInterestScope`; never
+  part of a creator's default consent): which buyers showed interest in a creator — profile views, follows and
+  unfollows, likes of posts and comments, saves, comments.
+  - `List(creatorID, *BuyerInterestListOptions) *Pager[BuyerInterestSummary]` walks one summary per buyer, newest
+    interest first, with the window (`Since`), a `Signal` filter and the page size (`Limit`), following `nextCursor`
+    until it is null — short and empty pages included.
+  - `Get(ctx, creatorID, buyerRef, *model.GetBuyerInterestParams) (*BuyerInterestDetail, error)` reads one buyer with
+    one entry per UTC day and signal.
+  - `OpenConversation(ctx, creatorID, buyerRef, ...RequestOption) (*BuyerConversationOpened, error)` opens the
+    creator's first conversation with an interested buyer (also needs `write:messages`), or returns the existing one.
+    It takes no `Idempotency-Key`: sent once, never retried.
+  - `Simulate(ctx, creatorID, SimulateInterestInput, ...RequestOption) (*model.SandboxSimulation, error)` makes a
+    synthetic fan show interest in a sandbox creator.
+- Generated `client.API` methods `ListBuyerInterest`, `ListBuyerInterestPager`, `GetBuyerInterest`,
+  `OpenBuyerConversation` and `SimulateSandboxInterest`, with their `model` types (`BuyerInterestSummary`,
+  `BuyerInterestDetail`, `BuyerInterestDay`, `BuyerInterestPage`, `BuyerInterestContact`, `BuyerInterestSignalCount`,
+  `BuyerConversationOpened`, the `BuyerInterestSignal` and `BuyerContactRefusal` words, `ListBuyerInterestParams`,
+  `GetBuyerInterestParams`); `SandboxSimulateRequest` gains `Signal` and `ContentID`. 262 operations in all.
+- The `buyer.interest` event (`EventBuyerInterest`) with typed data `BuyerInterestEventData` (`Signal`, `ContentID`,
+  `BuyerRef`, `Sandbox`): 47 event types in all. Its `occurredAt` and `publishedAt` are rounded down to the start of the
+  UTC hour.
+- `BuyerInterestSignal` and `BuyerContactRefusal` with their values (`BuyerInterestSignalProfileViewed`, …,
+  `BuyerContactRefusalNoRecentInterest`, …) and the aliases `BuyerInterestSummary`, `BuyerInterestDetail`,
+  `BuyerInterestDay`, `BuyerConversationOpened` in the root package.
+- The refusals of a first contact: `ContactRefusal(err) (BuyerContactRefusal, bool)` reads the typed `details.reason`
+  of a 409 `BUYER_NOT_CONTACTABLE` (a `*ConflictError`), and `IsColdContactLimit(err)` recognises a 429
+  `COLD_CONTACT_LIMIT_REACHED` (a `*RateLimitedError` with `RetryAfter`). Error codes `CodeBuyerNotContactable`,
+  `CodeColdContactLimitReached` and `CodeContentNotFound`.
+- `read:buyer_interest` in `ApplicationScopes`.
+- `subscriber.*` events, and `comment.*` events of a comment a fan wrote, now name their buyer (`BuyerRef`) even
+  without a conversation with the creator; the documentation of `SubscriberEventData` and `CommentEventData` says so.
+- `go.evvahub.com/partner/evvawt` 0.2.0 requires `go.evvahub.com/partner` 0.2.0.
+
+### Security
+
+- `go.evvahub.com/partner/evvawt` requires `golang.org/x/net` v0.64.0 (and `golang.org/x/crypto` v0.60.0), which fixes
+  GO-2026-7051 (excessive CPU in IDNA processing), reachable from `Transport.Dial`.
+- Build with Go 1.26.12 or 1.27.5 or later: those patch releases fix the standard-library vulnerabilities reachable
+  from the SDK's HTTP client (GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http`; on 1.27 also GO-2026-7038 in
+  `encoding/json`).
+
 ## [0.1.1] - 2026-12-04
 
 Signed builds. No API or behaviour change.
@@ -103,6 +151,7 @@ published, so breaking changes carry no deprecation period.
 - The generator finds the realtime application channel by its address, its channel id or its
   `x-fern-sdk-group-name`, whichever the AsyncAPI document uses.
 
-[Unreleased]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/evvahub/partner-sdk-go/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/evvahub/partner-sdk-go/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/evvahub/partner-sdk-go/releases/tag/v0.1.0

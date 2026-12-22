@@ -11,8 +11,8 @@ and pay-per-view messages, coordinate with people, and receive events through re
 import evvapartner "go.evvahub.com/partner"
 ```
 
-> **Status: 0.1.1.** Every operation the Partner API opens to applications — 258 of them — is a typed method, and all
-> 46 event types are known with typed data. While the version is 0.y.z, a breaking change raises the minor version.
+> **Status: 0.2.0.** Every operation the Partner API opens to applications — 262 of them — is a typed method, and all
+> 47 event types are known with typed data. While the version is 0.y.z, a breaking change raises the minor version.
 
 **Backend only.** The SDK holds your application's client secret or private key. Never ship it, or a token it obtained,
 to a browser or a mobile app.
@@ -149,7 +149,7 @@ _, err = client.API.UpdateAccountProfile(ctx, creatorID, model.UpdateProfileRequ
   with a `*ReservedHeaderError` (`errors.Is(err, evvapartner.ErrReservedHeader)`) before anything is sent; nothing is
   dropped silently.
 - **Every paged list has a generated pager**: `client.API.<Op>Pager(path…, params, opts…)` returns a `*Pager[T]` for
-  each cursor-paged operation (`cursor` / `before` / `after` → `nextCursor` / `newer`, 19 of them) and each offset-paged
+  each cursor-paged operation (`cursor` / `before` / `after` → `nextCursor` / `newer`, 20 of them) and each offset-paged
   one (`skip` + `take`, 6), chosen from the specification by the same rule in all four official SDKs. `params` sets the
   first request; the pager moves the cursor (or skip) itself and stops at the last page (`hasMore`, a null cursor,
   `total`, or a short page). `for fan, err := range client.API.ListFansPager(creatorID, nil).All(ctx) { … }`.
@@ -167,8 +167,9 @@ into one word (`purchased` wins). The `message.delivered` / `message.read` event
 (`ReceiptEventData.Receipt()`), `ppv.purchased` the purchase.
 
 **Buyers** are pseudonyms: `Conversation.Counterpart.BuyerRef`, `Message.SenderBuyerRef`,
-`ConversationContext.BuyerRef` and `Event.BuyerRef()` are this application's pairwise `buyer_…` reference — stable
-across tokens, reconnects and replays, different for every other application and creator, never a platform id.
+`ConversationContext.BuyerRef`, `BuyerInterestSummary.BuyerRef` and `Event.BuyerRef()` are this application's pairwise
+`buyer_…` reference — stable across tokens, reconnects and replays, different for every other application and creator,
+never a platform id.
 
 **Authorship.** The server decides who sent a message; your application declares how it was written.
 `SendMessageInput.Authorship` defaults to `AI_AUTOMATED` (needs `write:messages:automated`); a live operator of your
@@ -215,10 +216,10 @@ wrapped in a typed error — use `errors.As`:
 | `*PermissionError` | 403 — scope, grant, consent or policy |
 | `*NotFoundError` | 404 (also for resources the application may not see) |
 | `*ValidationError` | 400 / 422 |
-| `*ConflictError` | 409 — any state conflict; typed: `*LeaseHeldError` (`RetryAfter`), `*StaleFencingTokenError`, `*ConversationAdvancedError`, `*AutomationPausedError` (`RetryAfter`; never retried) |
+| `*ConflictError` | 409 — any state conflict; typed: `*LeaseHeldError` (`RetryAfter`), `*StaleFencingTokenError`, `*ConversationAdvancedError`, `*AutomationPausedError` (`RetryAfter`; never retried); `ContactRefusal(err)` reads the reason of a `BUYER_NOT_CONTACTABLE` |
 | `*IdempotencyConflictError` | 409 `IDEMPOTENCY_KEY_REUSED` / `IDEMPOTENCY_IN_PROGRESS` (also a `*ConflictError`) |
 | `*CursorExpiredError` | 410 `CURSOR_EXPIRED` — the feed checkpoint is older than retention |
-| `*RateLimitedError` | 429, with `RetryAfter`; `Level()` names the send limit that refused a `TOO_MANY_MESSAGES` (`conversation`, `sender`, `creator`, `application`, `agency`, `platform`) — a temporary excess, never a block |
+| `*RateLimitedError` | 429, with `RetryAfter`; `Level()` names the send limit that refused a `TOO_MANY_MESSAGES` (`conversation`, `sender`, `creator`, `application`, `agency`, `platform`) — a temporary excess, never a block; `IsColdContactLimit(err)` for `COLD_CONTACT_LIMIT_REACHED` |
 | `*ServerError` | 5xx |
 | `*NetworkError` | no HTTP response (DNS, connect, TLS, reset, timeout) |
 | `*ApprovalRequiredError` | 202 `APPROVAL_REQUIRED`: nothing was done — a person must approve; `ApprovalID`, `Status`, `Reason`, `ExpiresAt` (24 h by default); re-send the same call with `WithApprovalID(err.ApprovalID)`. Never retried, never a success; a consumed approval never authorises again |
@@ -226,7 +227,7 @@ wrapped in a typed error — use `errors.As`:
 Quote `RequestID` when contacting support: every call sends one `X-Request-Id` (a UUID, or yours via
 `WithRequestID`), reused by its retries.
 
-**A mutation carries an `Idempotency-Key` exactly when the API declares the header for it** (74 operations: sends,
+**A mutation carries an `Idempotency-Key` exactly when the API declares the header for it** (77 operations: sends,
 pay-per-view, mass messages, content, marketplace, AI actions, orders, bulk, every approval-gated operation, …;
 `OperationInfo.IdempotencyKey`) — a random UUID v4 unless you pass `WithIdempotencyKey`. On 53 of them the key is
 REQUIRED (`OperationInfo.IdempotencyKeyRequired`: approval-gated, AI and bulk writes — the API answers 400
@@ -280,6 +281,53 @@ if evvapartner.IsLeaseRefusal(err) {
   pending handoff; `Handoff(…, HandoffInput{Reason: "buyer_requested_human", FencingToken: &t})` passes the conversation
   to a person (`Reason` is a machine code; free text is refused).
 
+## Buyer interest and first contact
+
+`client.BuyerInterest` shows which buyers showed interest in a creator — a signed-in buyer opening the creator's
+profile, following or unfollowing, liking a post or a comment under it, saving a post, commenting — and lets the
+application open a first conversation with one of them. It needs `read:buyer_interest`
+(`evvapartner.BuyerInterestScope`), which is never part of a creator's default consent; opening a conversation also
+needs `write:messages`.
+
+```go
+opts := &evvapartner.BuyerInterestListOptions{Since: "2026-12-15", Signal: evvapartner.BuyerInterestSignalContentLiked}
+for buyer, err := range client.BuyerInterest.List(creatorID, opts).All(ctx) {
+	if err != nil {
+		return err
+	}
+	if buyer.BuyerRef == nil || buyer.ConversationID != nil || !buyer.Contact.Eligible {
+		continue // already talking, or Contact.Reason says why not
+	}
+	opened, err := client.BuyerInterest.OpenConversation(ctx, creatorID, *buyer.BuyerRef)
+	if reason, refused := evvapartner.ContactRefusal(err); refused {
+		log.Printf("not contactable: %s", reason) // NO_RECENT_INTEREST, ACTIVITY_SHARING_OFF, BLOCKED, MUTED, …
+		continue
+	}
+	if err != nil {
+		return err // evvapartner.IsColdContactLimit(err): a daily first-contact limit; try again after RetryAfter
+	}
+	if _, err := client.Messages.SendText(ctx, creatorID, opened.ConversationID, "Thanks for the like!"); err != nil {
+		return err
+	}
+}
+```
+
+- `List` walks one summary per buyer, newest interest first: per signal a count and the last instant, whether the buyer
+  follows or subscribes, the creator's conversation with them, and `Contact` — whether `OpenConversation` would be
+  accepted now. The window starts `Since` (an RFC 3339 instant or a `YYYY-MM-DD` date, at most 30 days back; 7 days by
+  default); `Signal` keeps only that signal. A page can be short or even empty while more follow: the pager keeps
+  reading until `nextCursor` is null. `Get` reads one buyer, with one entry per UTC day and signal.
+- `OpenConversation` sends nothing; it opens the conversation (or returns the existing one with `Opened` and
+  `ColdContact` false, using no limit) for an ordinary send. Each new first contact counts against a daily limit per
+  creator and per agency. It takes no `Idempotency-Key`, so the SDK sends it once; calling it again returns the same
+  conversation.
+- The same interest arrives as the `buyer.interest` event: `BuyerInterestEventData` (`Signal`, `ContentID`, `BuyerRef`,
+  `Sandbox`). Its `OccurredAt` and `PublishedAt` — like every instant of the reads — are rounded down to the start of the
+  UTC hour. A buyer who turned off sharing their activity with creators is never reported. Ignore a signal you do not
+  know: new ones can be added within v1.
+- In the sandbox, `client.BuyerInterest.Simulate(ctx, creatorID, evvapartner.SimulateInterestInput{Signal: …,
+  ContentID: …})` makes a synthetic fan show interest (`data.sandbox: true`).
+
 ## Events
 
 | | Latency | Durability | Use |
@@ -296,10 +344,11 @@ All of them deliver the same envelope (`Event`: `EventID`, `Type`, `CreatorID`, 
 …). `EventID` is opaque and identical on the feed, realtime and webhooks: it is THE dedupe key. There is no global
 sequence number. The durable Event Feed delivers in a deterministic order — the same on every read and replay —;
 webhooks may arrive out of order, so a receiver that needs strict order reads the feed. `OccurredAt` is informational:
-never order by it alone. The SDK knows all 46 event types with
+never order by it alone. The SDK knows all 47 event types with
 typed data (`Event.TypedData()`); a new type is delivered as `map[string]any`, never refused. The five money events
 (`ppv.purchased`, `ppv.refunded`, `tip.received`, `order.paid`, `order.refunded`) reach only a token that holds both the
-event's domain scope and `read:revenue`, on every channel.
+event's domain scope and `read:revenue`, on every channel; `buyer.interest` only a token that holds
+`read:buyer_interest`.
 
 ### At-least-once delivery
 
@@ -429,14 +478,15 @@ Delivery semantics, the same in all four official SDKs:
 ## Contract
 
 The operation table is [`contract_gen.go`](contract_gen.go), generated from the public Partner API OpenAPI document
-(version 1.4.0) published at https://developers.evvahub.com: one entry per operation — its method, path, scopes,
+(version 1.5.0) published at https://developers.evvahub.com: one entry per operation — its method, path, scopes,
 approval scope and Idempotency-Key policy — and the query parameters and body fields each request may carry. Every
-operation the public document lists is `SERVED` (open to applications, some after a person's approval): **258
+operation the public document lists is `SERVED` (open to applications, some after a person's approval): **262
 operations**, and the SDK sends nothing the document does not declare (its test suite checks every request).
 [`contract-manifest.json`](contract-manifest.json) is written from the same table and the
-AsyncAPI document (46 events, 11 frame types, the application channel); `parity_test.go` pins it to
+AsyncAPI document (47 events, 11 frame types, the application channel); `parity_test.go` pins it to
 `ContractManifest()`, computed from the Go code. `ApplicationScopes` lists the scope vocabulary: `read:revenue` is
-separate from `read:analytics`; every `money:*`, `delete:*` and `write:orders:fulfilment` scope is off by default.
+separate from `read:analytics`; every `money:*`, `delete:*` and `write:orders:fulfilment` scope, and
+`read:buyer_interest`, is off by default.
 
 ## Four SDKs, one behaviour
 
@@ -446,19 +496,19 @@ against each other before a release.
 
 | Area | The same in all four SDKs |
 |---|---|
-| Operations | exactly the manifest's list — every operation of the public specification (258, `SERVED`); one method per `operationId`; nothing the specification lacks is sent |
+| Operations | exactly the manifest's list — every operation of the public specification (262, `SERVED`); one method per `operationId`; nothing the specification lacks is sent |
 | Auth | `client_secret_basic` (default), `client_secret_post`, `private_key_jwt` RS256/ES256 (`aud` = token endpoint, `exp` ≤ 5 min, random `jti`, `kid`); cached token, proactive single-flight renewal, one re-authentication on 401; RFC 7009 revoke, retried like a token request |
 | HTTP retries | only GET/HEAD/OPTIONS and mutations that declare `Idempotency-Key` (generated per call); every other mutation once; 408, 429, 500, 502, 503, 504, 409 `IDEMPOTENCY_IN_PROGRESS`; 4 attempts |
 | Backoff | full jitter `random · min(20 s, 250 ms · 2^(n-1))`; `Retry-After` is a floor plus a full jitter over 250 ms; a `Retry-After` above 60 s surfaces the error |
 | Approvals | `202 APPROVAL_REQUIRED` is an error carrying `approvalId`, never a success, never retried; re-send with `Partner-Approval-Id` under the same `Idempotency-Key`; approval scope `operation` or `fields`; a required key is never left out |
-| Errors | 400/422 validation · 401 auth · 403 permission · 404 not found · 409 conflict / idempotency / `LEASE_HELD` / `STALE_FENCING_TOKEN` / `CONVERSATION_ADVANCED` / `AUTOMATION_PAUSED` (never retried) · 410 cursor expired / webhooks moved · 429 rate limited · 5xx server · network |
+| Errors | 400/422 validation · 401 auth · 403 permission · 404 not found · 409 conflict / idempotency / `LEASE_HELD` / `STALE_FENCING_TOKEN` / `CONVERSATION_ADVANCED` / `AUTOMATION_PAUSED` / `BUYER_NOT_CONTACTABLE` with `details.reason` (never retried) · 410 cursor expired / webhooks moved · 429 rate limited · 5xx server · network |
 | Bulk | `{items: [{creatorId, conversationId, body, attachments?, authorship?}]}` ≤ 100 under ONE batch `Idempotency-Key` (item `i` = base64url(SHA-256("evva.bulk.messages.v1:" + key + ":" + i)), `BulkItemIdempotencyKey`); `207 {items: [{index, status, message?, error?}]}`; a retried batch replays what was sent |
 | Versioning | every response carries `API-Version: v1`; `Deprecation` / `Sunset` are surfaced once per operation as a warning |
 | Polling | `waitFor` / `wait_for` / `WaitFor`: full jitter `random · min(30 s, 1 s · 2^(n−1))`, floor 500 ms, total ceiling 10 min, 429/503 wait ≥ `Retry-After`, cancellable; feed/realtime/webhooks preferred |
 | Leases | per conversation, many at once; TTL 60 s (15–300); renewal at ⅓ of the granted life; the current fencing token on every write under a lease (send, paid send, AI-assisted reply, bulk item, edit, retract, reaction, pin, unpin), attached by the SDK, never a token-less fallback; tokens compared for equality only; server refusals typed per bulk item; acquire, renew and release attempted once; lost on a 409 renewal, on a write refused `STALE_FENCING_TOKEN` / `LEASE_HELD`, on `lease.lost` or on lapse — then not released; handoff `{reason?, fencingToken?}` |
 | Uploads | multipart automatically at or above the part size, through the upload-session operations; abort on failure |
 | Realtime | `hello {credential, principal: "application", resume}`; ack after the handler; the channel sequence number on every delivery; reconnect with full jitter `random · min(30 s, 500 ms · 2^n)` from the first reconnect; one jittered retry with a fresh token after 4401; 4400/4406/4413 fatal; refused or unvouched resume, `RESUME_REJECTED`, gap, restart → resync from the feed; `SUBSCRIPTION_REVOKED` → resync at once + one paced re-subscribe (1 s … 30 s) → restored or denied; every channel denied → stop with `SUBSCRIPTION_DENIED` (the event stream continues on the feed); resume cursors carry the feed cursor; an upgrade `503` is retried after `Retry-After`, never an auth failure |
-| Events | all 46 event types with typed data; `eventId` the opaque dedupe key, no global sequence; feed `{items, nextCursor, hasMore}` in deterministic order; consumer-group lease and commit under its fencing token; at-least-once with the dedup mark written after the handler |
+| Events | all 47 event types with typed data; `eventId` the opaque dedupe key, no global sequence; feed `{items, nextCursor, hasMore}` in deterministic order; consumer-group lease and commit under its fencing token; at-least-once with the dedup mark written after the handler |
 | Message status | `receipt` sent/delivered/read and `paid.purchased` in every typed model |
 | Authorship | `authorship` declared per send (default `AI_AUTOMATED`); `HUMAN_AUTHORED` / `AI_DRAFTED_HUMAN_SENT` with `operatorRef` (`write:messages:operator`) |
 | 429 | `TOO_MANY_MESSAGES` exposes `details.level` |
@@ -485,8 +535,8 @@ full suite passed on its latest patch release with a clean vulnerability audit:
 
 | Go | Test suite (gofmt, vet, `go test -race`; SDK, `evvawt`, examples) | `govulncheck` (SDK, `evvawt`) | Status |
 |---|---|---|---|
-| **1.27.4** | passed | no vulnerabilities | **supported, recommended** |
-| **1.26.11** | passed | no vulnerabilities | **supported** |
+| **1.27.5** | passed | no vulnerabilities | **supported, recommended** |
+| **1.26.12** | passed | no vulnerabilities | **supported** |
 
 ## Versioning
 
