@@ -11,7 +11,7 @@ and pay-per-view messages, coordinate with people, and receive events through re
 import evvapartner "go.evvahub.com/partner"
 ```
 
-> **Status: 0.2.0.** Every operation the Partner API opens to applications — 262 of them — is a typed method, and all
+> **Status: 0.2.1.** Every operation the Partner API opens to applications — 262 of them — is a typed method, and all
 > 47 event types are known with typed data. While the version is 0.y.z, a breaking change raises the minor version.
 
 **Backend only.** The SDK holds your application's client secret or private key. Never ship it, or a token it obtained,
@@ -478,7 +478,7 @@ Delivery semantics, the same in all four official SDKs:
 ## Contract
 
 The operation table is [`contract_gen.go`](contract_gen.go), generated from the public Partner API OpenAPI document
-(version 1.5.0) published at https://developers.evvahub.com: one entry per operation — its method, path, scopes,
+(version 1.6.0) published at https://developers.evvahub.com: one entry per operation — its method, path, scopes,
 approval scope and Idempotency-Key policy — and the query parameters and body fields each request may carry. Every
 operation the public document lists is `SERVED` (open to applications, some after a person's approval): **262
 operations**, and the SDK sends nothing the document does not declare (its test suite checks every request).

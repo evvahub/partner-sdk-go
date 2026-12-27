@@ -4,7 +4,7 @@ module go.evvahub.com/partner/evvawt
 go 1.26.0
 
 require (
-	go.evvahub.com/partner v0.2.0
+	go.evvahub.com/partner v0.2.1
 	github.com/quic-go/quic-go v0.61.0
 	github.com/quic-go/webtransport-go v0.12.0
 )
